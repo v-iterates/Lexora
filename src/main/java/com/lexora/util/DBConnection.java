@@ -11,6 +11,12 @@ public final class DBConnection {
     private DBConnection() {}
 
     public static Connection getConnection() throws SQLException {
+        // Tomcat initializes DriverManager before it sees drivers bundled inside the WAR.
+        try {
+            Class.forName("com.mysql.cj.jdbc.Driver");
+        } catch (ClassNotFoundException ex) {
+            throw new SQLException("MySQL Connector/J is missing from the application.", ex);
+        }
         String url = env("LEXORA_DB_URL", DEFAULT_URL);
         String user = env("LEXORA_DB_USER", "root");
         String password = env("LEXORA_DB_PASSWORD", "");

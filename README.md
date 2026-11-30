@@ -1,39 +1,30 @@
-# Lexora — Language, lived through stories
+# Lexora — Learn a language through stories
 
-A Java web application prototype for learning languages through short stories, contextual vocabulary, and cultural notes. This first-review build focuses on project structure, database design/connectivity, and responsive UI.
+Lexora is a Java web app for reading short stories, learning vocabulary in context, and checking comprehension. It uses Java 17, Jakarta Servlets and JSP, Maven, JDBC, and MySQL.
 
-## Stack
-- Java 17+, Maven
-- Jakarta Servlets 6 / JSP, Apache Tomcat 10.1+
-- MySQL 8+, JDBC
-- HTML/CSS and minimal vanilla JavaScript
+## Project stage
 
-## Included
-- Responsive landing page with lesson cards loaded from MySQL
-- Lesson reading page with vocabulary and cultural notes
-- JDBC connection factory and DAO classes
-- `/health` endpoint to test database connectivity
-- MySQL schema and starter seed data
+The first review demonstrated a MySQL-backed library, lesson pages, vocabulary, cultural notes, and a database health endpoint. The final-review build adds a complete learner flow for the French and English starter stories. Read a story, take its quiz, see your score and answer explanations, and retry. Each lesson's best percentage is kept in the current browser session.
 
-Not yet implemented: registration/login, role-protected dashboards, quiz submission/scoring, saved-word operations, lesson authoring/approval, feedback submission, community posting, admin settings/activity UI. Do not claim these are complete.
+The next milestone is learner accounts with progress saved in MySQL. Saved vocabulary and instructor tools can follow once accounts are in place.
 
-## Setup
-1. Install JDK 17+, Maven, MySQL 8+, and Tomcat 10.1+.
-2. Run `database/schema.sql` in MySQL Workbench.
-3. Run `database/seed.sql`.
-4. Default local config is `localhost:3306/lexora_db`, user `root`, blank password. If your local password differs, set environment variables `LEXORA_DB_URL`, `LEXORA_DB_USER`, `LEXORA_DB_PASSWORD` before launching Tomcat. Never commit secrets.
-5. From project root run `mvn clean package`. Output: `target/lexora.war`.
-6. Copy WAR to Tomcat `webapps`, start Tomcat.
-7. Open `http://localhost:8080/lexora/` and `http://localhost:8080/lexora/health`.
+## Run locally
 
-Tomcat 10.1 uses `jakarta.servlet.*`; Tomcat 9 is not compatible without conversion.
+1. Install a JDK (17 or newer), Maven, MySQL 8, and Apache Tomcat 10.1. Check that `java -version` and `mvn -version` report the expected JDK. If Maven picks up an older installation, point `JAVA_HOME` to your JDK directory.
+2. Start MySQL. Open and execute [schema.sql](database/schema.sql) and then [seed.sql](database/seed.sql) in MySQL Workbench. If you already have the first-review database, run the updated seed script to add the second quiz and vocabulary.
+3. In the terminal that will start Tomcat, set `LEXORA_DB_USER` and `LEXORA_DB_PASSWORD` to your MySQL credentials. The default connection uses `localhost:3306/lexora_db`, user `root`, and a blank password. Set `LEXORA_DB_URL` if your database uses a different address. Keep credentials out of Git.
+4. From the project root, run `mvn clean package`. Copy `target/lexora.war` into Tomcat's `webapps` directory and start Tomcat. On Windows, run `bin\catalina.bat run` from the Tomcat directory to see startup errors.
+5. Open [Lexora](http://localhost:8080/lexora/) and check [database health](http://localhost:8080/lexora/health). If health returns 503, check the MySQL service, port, and credentials. If the app returns 404, check the Tomcat deployment log and WAR filename.
 
-## Common errors
-- Communications link failure: MySQL is stopped or URL/port is wrong.
-- Access denied: check environment credentials.
-- Unknown database/no lesson cards: run schema and seed scripts.
-- 404: check Tomcat deployment and `/lexora/` context path.
-- Maven command missing: install Maven or use IDE Maven integration.
+### Final review demo
 
-## Architecture
-Browser -> Servlet -> DAO -> DBConnection (JDBC) -> MySQL. JSP renders request data; DAOs isolate SQL. Prepared statements are used for parameterized queries.
+Open **The Lantern Seller of Lyon** and point out a glossary entry. Take the quiz and get one answer wrong to show the 50% result and its explanation. Retry with both answers correct to show the best score rise to 100%. Then open **A Cup of Chai** and show that it has a separate quiz and session score. See the [review outline](docs/presentation-outline.md) for the technical walkthrough.
+
+## How the Java code fits together
+
+- **Servlets** handle HTTP requests. `QuizServlet` loads a quiz on GET and grades the submitted answers on POST.
+- **DAOs** run parameterized SQL with JDBC. `QuizDAO` loads the questions and answer keys from MySQL by lesson ID.
+- **Models** hold the lesson and question data.
+- **JSP views** render the library, lesson, quiz form, and results. The answer key first appears in the feedback after a valid submission.
+
+The quiz score is the number of correct answers divided by the number of questions, multiplied by 100 and rounded. Java stores the best percentage by lesson ID in the HTTP session. See the [architecture notes](docs/architecture.md) for the request flow.

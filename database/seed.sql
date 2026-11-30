@@ -23,8 +23,27 @@ ON DUPLICATE KEY UPDATE title=VALUES(title);
 INSERT INTO questions(quiz_id,question_text,option_a,option_b,option_c,option_d,correct_option,explanation)
 SELECT q.quiz_id,'What does “la lumière” mean?','The street','Light','The seller','The evening','B','“La lumière” means “light” in French.'
 FROM quizzes q JOIN lessons l ON l.lesson_id=q.lesson_id WHERE l.title='The Lantern Seller of Lyon'
-AND NOT EXISTS(SELECT 1 FROM questions WHERE quiz_id=q.quiz_id);
+AND NOT EXISTS(SELECT 1 FROM questions WHERE quiz_id=q.quiz_id AND question_text='What does “la lumière” mean?');
 INSERT INTO questions(quiz_id,question_text,option_a,option_b,option_c,option_d,correct_option,explanation)
 SELECT q.quiz_id,'Why does the merchant light the lantern?','To decorate a festival','To close the shop','To help someone find their way','To scare away birds','C','The story says the lantern helps someone find their way.'
 FROM quizzes q JOIN lessons l ON l.lesson_id=q.lesson_id WHERE l.title='The Lantern Seller of Lyon'
-AND (SELECT COUNT(*) FROM questions WHERE quiz_id=q.quiz_id)<2;
+AND NOT EXISTS(SELECT 1 FROM questions WHERE quiz_id=q.quiz_id AND question_text='Why does the merchant light the lantern?');
+
+INSERT INTO vocabulary(lesson_id,word,translation,pronunciation,usage_example)
+SELECT lesson_id,'dusk','the time just before night','duhsk','The rain began just before dusk.' FROM lessons WHERE title='A Cup of Chai'
+ON DUPLICATE KEY UPDATE translation=VALUES(translation);
+INSERT INTO vocabulary(lesson_id,word,translation,pronunciation,usage_example)
+SELECT lesson_id,'kettle','a container used to boil water','KET-uhl','A neighbour lifted a kettle.' FROM lessons WHERE title='A Cup of Chai'
+ON DUPLICATE KEY UPDATE translation=VALUES(translation);
+
+INSERT INTO quizzes(lesson_id,title)
+SELECT lesson_id,'Reading check: A Cup of Chai' FROM lessons WHERE title='A Cup of Chai'
+ON DUPLICATE KEY UPDATE title=VALUES(title);
+INSERT INTO questions(quiz_id,question_text,option_a,option_b,option_c,option_d,correct_option,explanation)
+SELECT q.quiz_id,'When did the rain begin?','At noon','Just before dusk','At dawn','After midnight','B','The opening sentence places the rain just before dusk.'
+FROM quizzes q JOIN lessons l ON l.lesson_id=q.lesson_id WHERE l.title='A Cup of Chai'
+AND NOT EXISTS(SELECT 1 FROM questions WHERE quiz_id=q.quiz_id AND question_text='When did the rain begin?');
+INSERT INTO questions(quiz_id,question_text,option_a,option_b,option_c,option_d,correct_option,explanation)
+SELECT q.quiz_id,'What did the invitation lead to?','A walk in the rain','A trip to the market','A conversation over tea','A lesson about cooking','C','The evening slowed down as the neighbours talked over tea.'
+FROM quizzes q JOIN lessons l ON l.lesson_id=q.lesson_id WHERE l.title='A Cup of Chai'
+AND NOT EXISTS(SELECT 1 FROM questions WHERE quiz_id=q.quiz_id AND question_text='What did the invitation lead to?');
