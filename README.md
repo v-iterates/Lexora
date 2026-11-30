@@ -36,7 +36,7 @@ Guest readers can read the stories and try quizzes. Sign in as a learner before 
 | `LEXORA_DB_USER` | MySQL username | `root` |
 | `LEXORA_DB_PASSWORD` | MySQL password | Empty |
 
-If MySQL is configured on port `3307`, replace `3306` with `3307` in the JDBC URL and restart Tomcat. Keep credentials out of Git. If the homepage reports that Tomcat's JSP work directory is unusable, run Tomcat with a writable `CATALINA_BASE`. If the health endpoint returns `503`, check that MySQL is running and the URL, username, and password match the database server.
+If the homepage reports that Tomcat's JSP work directory is unusable, run Tomcat with a writable `CATALINA_BASE`. If the health endpoint returns `503`, check that MySQL is running and the URL, username, and password match the database server.
 
 ### Set up demo accounts
 
@@ -85,9 +85,3 @@ For the live review:
 4. Walk through the quiz servlet and the progress transaction. Use GitHub commit history to discuss team contributions that the repository records.
 
 The instructor editor supports one question per submission. Learner interaction uses forum topics and replies. The admin activity panel refreshes every 10 seconds. [Full review outline](docs/presentation-outline.md)
-
-## Submission checklist
-
-- Prepare and open the PDF or PowerPoint before uploading. Include screenshots from the role dashboards and a diagram of the Java request flow.
-- Check that the latest changes are on GitHub and that reviewers can open the repository. [Lexora repository](https://github.com/v-iterates/Lexora)
-- Submit the presentation file and repository link through the review form.
