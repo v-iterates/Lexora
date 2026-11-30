@@ -13,9 +13,14 @@
 <main class="story-home">
     <h1>My progress</h1>
     <p>Signed in as <c:out value="${learner.name()}"/>. Submit a story quiz to save your progress.</p>
+    <div class="review-actions">
+        <a class="button button-dark" href="${pageContext.request.contextPath}/profile">My profile</a>
+        <a class="button button-dark" href="${pageContext.request.contextPath}/discussion">Learner discussion</a>
+    </div>
     <c:choose>
         <c:when test="${empty entries}"><p>No stories are available yet.</p></c:when>
         <c:otherwise>
+            <p><label>Stories with a quiz attempt <progress value="${completed}" max="${entries.size()}"></progress> ${completed} of ${entries.size()}</label></p>
             <table class="progress-table">
                 <thead><tr><th scope="col">Story</th><th scope="col">Best score</th><th scope="col">Attempts</th></tr></thead>
                 <tbody>
@@ -35,6 +40,11 @@
             </table>
         </c:otherwise>
     </c:choose>
+    <h2>Instructor feedback</h2>
+    <c:if test="${empty feedback}"><p>No feedback yet.</p></c:if>
+    <c:forEach var="entry" items="${feedback}">
+        <article class="learning-panel"><strong><c:out value="${entry.person()}"/> · <c:out value="${entry.lesson()}"/></strong><p><c:out value="${entry.message()}"/></p></article>
+    </c:forEach>
     <%@ include file="shared/sign-out.jspf" %>
 </main>
 </body>

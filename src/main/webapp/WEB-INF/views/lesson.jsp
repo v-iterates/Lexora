@@ -25,6 +25,7 @@
 <c:forEach var="word" items="${vocabulary}"><article class="word-card" id="word-${word.id()}"><span class="word-pronunciation"><c:out value="${word.pronunciation()}"/></span><h3><c:out value="${word.word()}"/></h3><p class="word-translation"><c:out value="${word.translation()}"/></p><small><c:out value="${word.example()}"/></small></article></c:forEach>
 </details></c:if>
 <c:if test="${hasQuiz}"><div class="quiz-invite"><a class="button button-dark" href="${pageContext.request.contextPath}/quiz?id=${lesson.lessonId}">Take the reading quiz →</a></div></c:if>
+<c:if test="${not empty vocabulary and vocabulary.size() > 1}"><p><a class="button button-dark" href="${pageContext.request.contextPath}/practice?id=${lesson.lessonId}">Practice vocabulary</a></p></c:if>
 </aside></main>
 <footer class="site-footer"><a class="brand" href="${pageContext.request.contextPath}/"><span class="brand-mark">✳</span><span>lexora</span></a><span>Keep a word. Keep a world.</span><span>LEXORA / READING ROOM</span></footer>
 <script src="${pageContext.request.contextPath}/assets/js/reading.js"></script></body></html>

@@ -12,6 +12,7 @@
 <%@ include file="shared/header.jspf" %>
 <main class="story-home">
     <h1>Instructor dashboard</h1>
+    <p><a class="button button-dark" href="${pageContext.request.contextPath}/instructor/progress">Learner progress and feedback</a></p>
     <c:if test="${not empty notice}"><p role="status"><c:out value="${notice}"/></p></c:if>
     <h2>Your submissions</h2>
     <c:choose>

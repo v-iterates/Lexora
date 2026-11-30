@@ -6,6 +6,10 @@ CREATE TABLE IF NOT EXISTS users (
  role ENUM('ADMIN','INSTRUCTOR','LEARNER') NOT NULL DEFAULT 'LEARNER',
  is_active BOOLEAN NOT NULL DEFAULT TRUE, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+CREATE TABLE IF NOT EXISTS learner_preferences (
+ learner_id INT PRIMARY KEY, target_language VARCHAR(60) NOT NULL,
+ FOREIGN KEY (learner_id) REFERENCES users(user_id) ON DELETE CASCADE
+);
 CREATE TABLE IF NOT EXISTS lessons (
  lesson_id INT PRIMARY KEY AUTO_INCREMENT, instructor_id INT NULL,
  title VARCHAR(180) NOT NULL, subtitle VARCHAR(240), description TEXT,
@@ -77,5 +81,5 @@ CREATE TABLE IF NOT EXISTS activity_logs (
  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE SET NULL,
  INDEX idx_activity_created(created_at)
 );
-INSERT INTO app_settings(setting_key,setting_value) VALUES ('site_name','Lexora'),('allow_registration','true'),('default_language','French')
-ON DUPLICATE KEY UPDATE setting_value=VALUES(setting_value);
+INSERT IGNORE INTO app_settings(setting_key,setting_value)
+VALUES ('site_name','Lexora'),('allow_registration','true'),('default_language','French');

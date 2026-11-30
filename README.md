@@ -10,12 +10,16 @@ Both stories now have clickable vocabulary and seven quiz questions each. The Fr
 
 Learners can create an account and sign in. While signed in, quiz submissions save their best score and attempt count in MySQL. The **My progress** page shows those results across sessions. Guests can still read and take quizzes, with best scores held for the browser session.
 
-Instructors can submit a story with a cultural note and a one-question quiz. They can revise their own rejected or previously approved stories and send them back for review. Admins can preview the submission, including its answer key, and approve or reject it. Approved stories appear in the learner library. Admins can also create accounts and change the roles, details, and active status of non-admin accounts. Instructor feedback, learner profiles and discussion, and system settings are later milestones.
+Instructors can submit a story with a cultural note and a one-question quiz. They can revise their own rejected or previously approved stories and send them back for review. Admins can preview the submission, including its answer key, and approve or reject it. Approved stories appear in the learner library.
+
+- **Learners** can practice vocabulary, edit their profile and target language, see quiz completion and instructor feedback, and post or reply in the learner discussion forum.
+- **Instructors** can see their own lessons' learner results and analytics and send feedback to learners who took a quiz.
+- **Admins** can manage users, change public registration and default target-language settings, and view recent activity. The activity view refreshes every 10 seconds.
 
 ## Run locally
 
 1. Install a JDK (17 or newer), Maven, MySQL 8, and Apache Tomcat 10.1. Check that `java -version` and `mvn -version` report the expected JDK. If Maven picks up an older installation, point `JAVA_HOME` to your JDK directory.
-2. Start MySQL. Open and execute [schema.sql](database/schema.sql) and then [seed.sql](database/seed.sql) in MySQL Workbench. Run both updated files on an existing Lexora database too. The schema adds paragraph support and the seed supplies the reading aids and questions.
+2. Start MySQL. Open and execute [schema.sql](database/schema.sql) and then [seed.sql](database/seed.sql) in MySQL Workbench. On an existing Lexora database, rerun the updated schema to add learner preferences. Rerun the seed if you have yet to import the expanded reading aids and questions.
 3. In the terminal that will start Tomcat, set `LEXORA_DB_USER` and `LEXORA_DB_PASSWORD` to your MySQL credentials. The default connection uses `localhost:3306/lexora_db`, user `root`, and a blank password. Set `LEXORA_DB_URL` if your database uses a different address. Keep credentials out of Git.
 4. From the project root, run `mvn clean package`. Copy `target/lexora.war` into Tomcat's `webapps` directory and start Tomcat. On Windows, run `bin\catalina.bat run` from the Tomcat directory to see startup errors.
 5. Open [Lexora](http://localhost:8080/lexora/) and check [database health](http://localhost:8080/lexora/health). If health returns 503, check the MySQL service, port, and credentials. If the app returns 404, check the Tomcat deployment log and WAR filename.

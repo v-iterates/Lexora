@@ -13,6 +13,7 @@
 <main class="story-home">
     <h1>Admin dashboard</h1>
     <p><a class="button button-dark" href="${pageContext.request.contextPath}/admin/users">Manage users</a></p>
+    <p><a class="button button-dark" href="${pageContext.request.contextPath}/admin/system">System settings and activity</a></p>
     <c:if test="${not empty notice}"><p role="status"><c:out value="${notice}"/></p></c:if>
     <c:choose>
         <c:when test="${not empty preview}">

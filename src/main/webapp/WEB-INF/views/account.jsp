@@ -37,7 +37,8 @@
     <p>
         <c:choose>
             <c:when test="${registering}"><a href="${pageContext.request.contextPath}/account">Already have an account? Sign in</a></c:when>
-            <c:otherwise><a href="${pageContext.request.contextPath}/account?mode=register">Create a learner account</a></c:otherwise>
+            <c:when test="${registrationOpen}"><a href="${pageContext.request.contextPath}/account?mode=register">Create a learner account</a></c:when>
+            <c:otherwise>Public registration is closed.</c:otherwise>
         </c:choose>
     </p>
 </main>

@@ -24,6 +24,14 @@ The instructor can revise a submission they own once it is no longer pending. Th
 
 UserManagementServlet verifies the active admin role before listing or changing accounts. AccountDAO creates accounts with salted password hashes and updates or deletes non-admin accounts. Deactivation preserves account records while blocking access. Deletion follows the foreign key rules in MySQL.
 
+## Reports, practice, and discussion
+
+InstructorProgressDAO joins quiz progress with lesson ownership. An instructor can only send feedback on an existing result for one of their lessons. Learners read their own feedback in the progress dashboard.
+
+Vocabulary practice uses approved lessons' glossary entries to build multiple-choice exercises. Practice responses are independent of quiz attempt records. The learner profile combines account details with a target-language preference. Signed-in learners can start topics and reply in the discussion forum.
+
+SystemServlet guards registration settings and recent activity with the admin role. The activity snapshot reads recent changes and submissions from the database. The admin page requests a fresh snapshot every ten seconds.
+
 ## Database relationships
 
 - One lesson can have many vocabulary entries and at most one quiz.

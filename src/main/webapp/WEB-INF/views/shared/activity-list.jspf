@@ -1,0 +1,8 @@
+<table class="progress-table">
+    <thead><tr><th scope="col">Action</th><th scope="col">Subject</th><th scope="col">Time</th></tr></thead>
+    <tbody>
+    <c:forEach var="event" items="${events}">
+        <tr><td><c:out value="${event.action()}"/></td><td><c:out value="${event.subject()}"/></td><td><c:out value="${event.time()}"/></td></tr>
+    </c:forEach>
+    </tbody>
+</table>

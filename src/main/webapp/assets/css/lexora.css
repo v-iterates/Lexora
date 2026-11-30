@@ -59,3 +59,9 @@
 .submission-preview { white-space: pre-wrap; }
 .review-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 .review-actions button { border: 1px solid var(--ink); cursor: pointer; }
+.learning-panel { border-top: 1px solid var(--line); padding: 12px 0; }
+.learning-panel p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.discussion-topics li { margin-bottom: 10px; }
+.discussion-topics a { text-decoration: underline; }
+.story-home progress, .story-home meter { vertical-align: middle; max-width: 100%; }
+.story-home form > .button { border: 0; cursor: pointer; }
