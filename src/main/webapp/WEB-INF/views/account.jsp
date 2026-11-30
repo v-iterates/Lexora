@@ -5,7 +5,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Learner account — Lexora</title>
+    <title>Account — Lexora</title>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/lexora.css">
 </head>
 <body>

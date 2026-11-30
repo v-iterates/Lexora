@@ -1,10 +1,12 @@
 package com.lexora.controller;
 
 import com.lexora.dao.LessonDAO;
+import com.lexora.dao.AccountDAO;
 import com.lexora.dao.ProgressDAO;
 import com.lexora.dao.QuizDAO;
 import com.lexora.model.Lesson;
-import com.lexora.model.Learner;
+import com.lexora.model.UserAccount;
+import com.lexora.model.UserAccount.Role;
 import com.lexora.model.QuizQuestion;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -26,6 +28,7 @@ public class QuizServlet extends HttpServlet {
     private final LessonDAO lessons = new LessonDAO();
     private final QuizDAO quizzes = new QuizDAO();
     private final ProgressDAO progress = new ProgressDAO();
+    private final AccountDAO accounts = new AccountDAO();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -59,7 +62,13 @@ public class QuizServlet extends HttpServlet {
 
             response.setHeader("Cache-Control", "no-store");
             HttpSession session = request.getSession(!submitted);
-            Learner learner = AccountServlet.currentLearner(request);
+            UserAccount account = AccountServlet.currentAccount(request);
+            UserAccount learner = account != null && account.role() == Role.LEARNER ? account : null;
+            if (learner != null && !accounts.hasActiveRole(learner.id(), Role.LEARNER)) {
+                session.invalidate();
+                response.sendRedirect(request.getContextPath() + "/account");
+                return;
+            }
             String bestScoreKey = "quizBestScore:" + lessonId;
             String tokenKey = learner == null ? TOKEN : TOKEN + ":" + lessonId;
             if (session == null) {

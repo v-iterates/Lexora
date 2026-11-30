@@ -53,3 +53,9 @@
 .progress-table th, .progress-table td { padding: 10px 5px; border-bottom: 1px solid var(--line); text-align: left; }
 .progress-table a, .account-form + p a { text-decoration: underline; }
 .sign-out { margin-top: 20px; }
+.publishing-form { max-width: 620px; }
+.publishing-form textarea, .publishing-form select { border: 1px solid var(--muted); padding: 8px; font: inherit; }
+.publishing-form fieldset { display: grid; gap: 12px; border: 1px solid var(--line); }
+.submission-preview { white-space: pre-wrap; }
+.review-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.review-actions button { border: 1px solid var(--ink); cursor: pointer; }

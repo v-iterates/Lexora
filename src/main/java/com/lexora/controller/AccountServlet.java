@@ -1,8 +1,9 @@
 package com.lexora.controller;
 
-import com.lexora.dao.LearnerDAO;
+import com.lexora.dao.AccountDAO;
 import com.lexora.dao.ProgressDAO;
-import com.lexora.model.Learner;
+import com.lexora.model.UserAccount;
+import com.lexora.model.UserAccount.Role;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -18,30 +19,39 @@ import java.util.UUID;
 @WebServlet(urlPatterns = {"/account", "/progress"})
 public class AccountServlet extends HttpServlet {
     private static final String FORM_TOKEN = "accountFormToken";
-    private final LearnerDAO learners = new LearnerDAO();
+    private final AccountDAO accounts = new AccountDAO();
     private final ProgressDAO progress = new ProgressDAO();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws IOException, ServletException {
         response.setHeader("Cache-Control", "no-store");
-        Learner learner = currentLearner(request);
+        UserAccount account = currentAccount(request);
         if ("/progress".equals(request.getServletPath())) {
-            if (learner == null) {
+            if (account == null) {
                 response.sendRedirect(request.getContextPath() + "/account");
                 return;
             }
+            if (account.role() != Role.LEARNER) {
+                response.sendError(403);
+                return;
+            }
             try {
-                request.setAttribute("learner", learner);
-                request.setAttribute("entries", progress.findForLearner(learner.id()));
+                if (!accounts.hasActiveRole(account.id(), Role.LEARNER)) {
+                    request.getSession(false).invalidate();
+                    response.sendRedirect(request.getContextPath() + "/account");
+                    return;
+                }
+                request.setAttribute("learner", account);
+                request.setAttribute("entries", progress.findForLearner(account.id()));
                 request.setAttribute("formToken", formToken(request.getSession(false)));
                 request.getRequestDispatcher("/WEB-INF/views/progress.jsp").forward(request, response);
             } catch (SQLException ex) {
                 getServletContext().log("Could not load learner progress", ex);
                 response.sendError(500, "Could not load learner progress.");
             }
-        } else if (learner != null) {
-            response.sendRedirect(request.getContextPath() + "/progress");
+        } else if (account != null) {
+            response.sendRedirect(request.getContextPath() + dashboard(account));
         } else {
             showForm(request, response, "register".equals(request.getParameter("mode")), null);
         }
@@ -68,8 +78,9 @@ public class AccountServlet extends HttpServlet {
             response.sendRedirect(request.getContextPath() + "/");
             return;
         }
-        if (currentLearner(request) != null) {
-            response.sendRedirect(request.getContextPath() + "/progress");
+        UserAccount active = currentAccount(request);
+        if (active != null) {
+            response.sendRedirect(request.getContextPath() + dashboard(active));
             return;
         }
 
@@ -77,7 +88,7 @@ public class AccountServlet extends HttpServlet {
         String email = trimmed(request, "email").toLowerCase(Locale.ROOT);
         String name = trimmed(request, "name");
         String password = Optional.ofNullable(request.getParameter("password")).orElse("");
-        if (email.length() > 150 || !email.matches("[^@\\s]+@[^@\\s]+\\.[^@\\s]+")
+        if (!validEmail(email)
                 || password.isEmpty() || password.length() > 128
                 || (registering && (name.isEmpty() || name.length() > 100 || password.length() < 12))) {
             response.setStatus(400);
@@ -85,29 +96,37 @@ public class AccountServlet extends HttpServlet {
             return;
         }
         try {
-            if (registering && !learners.register(name, email, password)) {
+            if (registering && !accounts.register(name, email, password)) {
                 response.setStatus(409);
                 showForm(request, response, true, "An account with that email already exists.");
                 return;
             }
-            Optional<Learner> learner = learners.authenticate(email, password);
-            if (learner.isEmpty()) {
+            Optional<UserAccount> account = accounts.authenticate(email, password);
+            if (account.isEmpty()) {
                 response.setStatus(401);
                 showForm(request, response, registering, "The email or password did not match.");
                 return;
             }
             session.invalidate();
-            request.getSession(true).setAttribute("learner", learner.get());
-            response.sendRedirect(request.getContextPath() + "/progress");
+            request.getSession(true).setAttribute("account", account.get());
+            response.sendRedirect(request.getContextPath() + dashboard(account.get()));
         } catch (SQLException ex) {
             getServletContext().log("Could not complete account request", ex);
             response.sendError(500, "Could not complete the account request.");
         }
     }
 
-    static Learner currentLearner(HttpServletRequest request) {
+    static UserAccount currentAccount(HttpServletRequest request) {
         HttpSession session = request.getSession(false);
-        return session == null ? null : (Learner) session.getAttribute("learner");
+        return session == null ? null : (UserAccount) session.getAttribute("account");
+    }
+
+    private String dashboard(UserAccount account) {
+        return switch (account.role()) {
+            case LEARNER -> "/progress";
+            case INSTRUCTOR -> "/instructor";
+            case ADMIN -> "/admin";
+        };
     }
 
     private void showForm(HttpServletRequest request, HttpServletResponse response, boolean registering, String error)
@@ -118,7 +137,7 @@ public class AccountServlet extends HttpServlet {
         request.getRequestDispatcher("/WEB-INF/views/account.jsp").forward(request, response);
     }
 
-    private String formToken(HttpSession session) {
+    static String formToken(HttpSession session) {
         synchronized (session) {
             String token = (String) session.getAttribute(FORM_TOKEN);
             if (token == null) {
@@ -129,7 +148,11 @@ public class AccountServlet extends HttpServlet {
         }
     }
 
-    private String trimmed(HttpServletRequest request, String name) {
+    static String trimmed(HttpServletRequest request, String name) {
         return Optional.ofNullable(request.getParameter(name)).orElse("").strip();
+    }
+
+    static boolean validEmail(String email) {
+        return email.length() <= 150 && email.matches("[^@\\s]+@[^@\\s]+\\.[^@\\s]+");
     }
 }

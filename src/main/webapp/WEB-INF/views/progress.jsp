@@ -35,11 +35,7 @@
             </table>
         </c:otherwise>
     </c:choose>
-    <form class="sign-out" method="post" action="${pageContext.request.contextPath}/account">
-        <input type="hidden" name="mode" value="logout">
-        <input type="hidden" name="token" value="${formToken}">
-        <button class="button button-dark" type="submit">Sign out</button>
-    </form>
+    <%@ include file="shared/sign-out.jspf" %>
 </main>
 </body>
 </html>

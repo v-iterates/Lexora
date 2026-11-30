@@ -10,7 +10,7 @@ Both stories now have clickable vocabulary and seven quiz questions each. The Fr
 
 Learners can create an account and sign in. While signed in, quiz submissions save their best score and attempt count in MySQL. The **My progress** page shows those results across sessions. Guests can still read and take quizzes, with best scores held for the browser session.
 
-The next milestone is an instructor-to-admin publishing workflow. Instructors will submit lessons for approval, and admins will approve or reject them. Instructor feedback, learner profiles and discussion, and system settings are later milestones.
+Instructors can submit a story with a cultural note and a one-question quiz. They can revise their own rejected or previously approved stories and send them back for review. Admins can preview the submission, including its answer key, and approve or reject it. Approved stories appear in the learner library. Admins can also create accounts and change the roles, details, and active status of non-admin accounts. Instructor feedback, learner profiles and discussion, and system settings are later milestones.
 
 ## Run locally
 
@@ -25,6 +25,22 @@ The next milestone is an instructor-to-admin publishing workflow. Instructors wi
 Open **The Lantern Seller of Lyon**, click **dorée** to see its meaning, and expand the first English translation. Take the quiz and miss one question to show the explanation. Retry for 100%, then open **A Cup of Chai** to show its own vocabulary and quiz. See the [review outline](docs/presentation-outline.md) for the answer key and technical walkthrough.
 
 To demonstrate saved progress, create a learner account with a fictional name and email. Take the quiz while signed in, then sign out and sign back in to see the saved result.
+
+### Set up local instructor and admin accounts
+
+Register two demo accounts through Lexora using `instructor@example.test` and `admin@example.test`. Sign out after registering each account. Then run these statements in MySQL Workbench against your local database:
+
+```sql
+USE lexora_db;
+UPDATE users SET role = 'INSTRUCTOR' WHERE email = 'instructor@example.test';
+UPDATE users SET role = 'ADMIN' WHERE email = 'admin@example.test';
+```
+
+Sign in again with each account to open its dashboard. Public registration creates learner accounts. The SQL setup is useful for the first local admin. After that, use **Admin → Manage users** to create accounts with any role, edit or deactivate non-admin accounts, or delete a non-admin account after confirmation. Existing admin accounts are protected from changes in this screen.
+
+1. As the instructor, submit a short story and its quiz. The story appears as **Pending** in your dashboard.
+2. As the admin, open the pending story, preview its text and answer key, then choose **Approve and publish**.
+3. Open **Stories** and find the published lesson. Read it and take the quiz as a learner. To demonstrate revision, reject a second submission and have the instructor open **Edit**, change the story or quiz question, and select **Resubmit for review**. A revision to an approved story takes it out of the library until it is approved again.
 
 ## How the Java code fits together
 

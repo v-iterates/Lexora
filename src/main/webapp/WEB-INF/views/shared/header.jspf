@@ -2,9 +2,16 @@
   <a class="brand" href="${pageContext.request.contextPath}/"><span class="brand-mark">✳</span><span>lexora</span></a>
   <nav class="story-nav" aria-label="Main navigation">
     <a class="story-nav-link" href="${pageContext.request.contextPath}/#stories">Stories</a>
+    <c:set var="navAccount" value="${pageContext.request.getSession(false) == null ? null : pageContext.request.getSession(false).getAttribute('account')}"/>
     <c:choose>
-      <c:when test="${pageContext.request.getSession(false) != null and pageContext.request.getSession(false).getAttribute('learner') != null}">
+      <c:when test="${not empty navAccount and navAccount.role().name() == 'LEARNER'}">
         <a class="story-nav-link" href="${pageContext.request.contextPath}/progress">My progress</a>
+      </c:when>
+      <c:when test="${not empty navAccount and navAccount.role().name() == 'INSTRUCTOR'}">
+        <a class="story-nav-link" href="${pageContext.request.contextPath}/instructor">Instructor</a>
+      </c:when>
+      <c:when test="${not empty navAccount and navAccount.role().name() == 'ADMIN'}">
+        <a class="story-nav-link" href="${pageContext.request.contextPath}/admin">Admin</a>
       </c:when>
       <c:otherwise>
         <a class="story-nav-link" href="${pageContext.request.contextPath}/account">Sign in</a>
