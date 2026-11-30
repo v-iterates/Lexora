@@ -22,6 +22,12 @@ CREATE TABLE IF NOT EXISTS vocabulary (
  translation VARCHAR(150) NOT NULL, pronunciation VARCHAR(150), usage_example TEXT,
  FOREIGN KEY (lesson_id) REFERENCES lessons(lesson_id) ON DELETE CASCADE, UNIQUE KEY uq_lesson_word(lesson_id,word)
 );
+CREATE TABLE IF NOT EXISTS paragraph_help (
+ lesson_id INT NOT NULL, paragraph_number INT NOT NULL CHECK (paragraph_number > 0),
+ english_text TEXT NOT NULL,
+ PRIMARY KEY (lesson_id,paragraph_number),
+ FOREIGN KEY (lesson_id) REFERENCES lessons(lesson_id) ON DELETE CASCADE
+);
 CREATE TABLE IF NOT EXISTS quizzes (
  quiz_id INT PRIMARY KEY AUTO_INCREMENT, lesson_id INT NOT NULL UNIQUE, title VARCHAR(180) NOT NULL,
  FOREIGN KEY (lesson_id) REFERENCES lessons(lesson_id) ON DELETE CASCADE

@@ -13,3 +13,34 @@
 .quiz-results { padding-left: 22px; }
 .quiz-results li { margin-bottom: 24px; }
 .quiz-results p { margin: 7px 0; }
+.reading-help { color: var(--muted); font-size: 13px; margin: 16px 0 0; }
+.story-text { white-space: normal; }
+.story-paragraph + .story-paragraph { margin-top: 20px; }
+.story-paragraph > p { margin: 0; white-space: pre-line; }
+.story-term { text-decoration: underline dotted; text-underline-offset: 4px; }
+.story-term:hover, .story-term:focus-visible { color: var(--copper); }
+.term-definition:not(:empty), .paragraph-meaning { font: 14px/1.55 var(--sans); margin-top: 8px; }
+.term-definition:not(:empty) { background: #e9e4d6; padding: 8px 12px; }
+.paragraph-meaning summary { cursor: pointer; }
+.paragraph-meaning p { margin: 6px 0 0; }
+.word-card:target { background: #e9e4d6; }
+.story-nav-link { font-size: 14px; padding: 8px 0; }
+.story-home, .story-reading { max-width: 780px; margin: 0 auto; padding: 32px clamp(20px, 5vw, 48px) 48px; }
+.opening-story h1 { font: 400 clamp(34px, 6vw, 56px)/1.1 var(--serif); margin: 8px 0 18px; }
+.story-meta { color: var(--muted); font-size: 12px; margin: 0; text-transform: uppercase; }
+.opening-passage { font: clamp(20px, 3vw, 25px)/1.6 var(--serif); }
+.opening-passage p { margin: 0 0 16px; white-space: pre-line; }
+.other-stories { margin-top: 25px; padding-top: 15px; border-top: 1px solid var(--line); }
+.other-stories h2 { font: 400 24px var(--serif); margin: 0 0 6px; }
+.other-stories ul { list-style: none; margin: 0; padding: 0; }
+.other-stories li + li { border-top: 1px solid var(--line); }
+.other-stories a { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px 16px; padding: 10px 0; }
+.other-stories a:hover .story-list-title { text-decoration: underline; }
+.story-list-title { font: 20px var(--serif); }
+.story-reading .reading-heading { margin: 23px 0 20px; text-align: left; }
+.story-reading .reading-heading h1 { margin-top: 0; }
+.story-reading .lesson-meta { justify-content: flex-start; }
+.story-reading .story-text { padding: 0; }
+.story-reading .story-paragraph { scroll-margin-top: 20px; }
+.story-reading .story-glossary { border-bottom: 1px solid var(--line); padding: 12px 0; }
+.story-reading .story-glossary summary { cursor: pointer; }
