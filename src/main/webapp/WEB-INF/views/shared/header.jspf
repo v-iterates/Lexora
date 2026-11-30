@@ -1,4 +1,14 @@
 <header class="site-header">
   <a class="brand" href="${pageContext.request.contextPath}/"><span class="brand-mark">✳</span><span>lexora</span></a>
-  <nav aria-label="Main navigation"><a class="story-nav-link" href="${pageContext.request.contextPath}/#stories">Stories</a></nav>
+  <nav class="story-nav" aria-label="Main navigation">
+    <a class="story-nav-link" href="${pageContext.request.contextPath}/#stories">Stories</a>
+    <c:choose>
+      <c:when test="${pageContext.request.getSession(false) != null and pageContext.request.getSession(false).getAttribute('learner') != null}">
+        <a class="story-nav-link" href="${pageContext.request.contextPath}/progress">My progress</a>
+      </c:when>
+      <c:otherwise>
+        <a class="story-nav-link" href="${pageContext.request.contextPath}/account">Sign in</a>
+      </c:otherwise>
+    </c:choose>
+  </nav>
 </header>

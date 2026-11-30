@@ -4,11 +4,13 @@ Lexora is a Java web app for reading short stories, learning vocabulary in conte
 
 ## Project stage
 
-The first review demonstrated a MySQL-backed library, lesson pages, vocabulary, cultural notes, and a database health endpoint. The final-review build adds a complete learner flow for the French and English starter stories. Read a story, take its quiz, see your score and answer explanations, and retry. Each lesson's best percentage is kept in the current browser session.
+The first review demonstrated a MySQL-backed library, lesson pages, vocabulary, cultural notes, and a database health endpoint. The current build lets learners read the French and English starter stories, take quizzes, see scores and answer explanations, and retry.
 
 Both stories now have clickable vocabulary and seven quiz questions each. The French story includes an optional English translation under each paragraph.
 
-The next milestone is adding more graded stories with vocabulary and comprehension questions. Learner accounts can follow when scores need to persist across sessions.
+Learners can create an account and sign in. While signed in, quiz submissions save their best score and attempt count in MySQL. The **My progress** page shows those results across sessions. Guests can still read and take quizzes, with best scores held for the browser session.
+
+The next milestone is an instructor-to-admin publishing workflow. Instructors will submit lessons for approval, and admins will approve or reject them. Instructor feedback, learner profiles and discussion, and system settings are later milestones.
 
 ## Run locally
 
@@ -22,6 +24,8 @@ The next milestone is adding more graded stories with vocabulary and comprehensi
 
 Open **The Lantern Seller of Lyon**, click **dorée** to see its meaning, and expand the first English translation. Take the quiz and miss one question to show the explanation. Retry for 100%, then open **A Cup of Chai** to show its own vocabulary and quiz. See the [review outline](docs/presentation-outline.md) for the answer key and technical walkthrough.
 
+To demonstrate saved progress, create a learner account with a fictional name and email. Take the quiz while signed in, then sign out and sign back in to see the saved result.
+
 ## How the Java code fits together
 
 - **Servlets** handle HTTP requests. `QuizServlet` loads a quiz on GET and grades the submitted answers on POST.
@@ -30,4 +34,4 @@ Open **The Lantern Seller of Lyon**, click **dorée** to see its meaning, and ex
 - **Reading support** uses `StoryParagraph` to split the text and match glossary terms. `ParagraphHelpDAO` loads English translations by paragraph number.
 - **JSP views** render the library, lesson, quiz form, and results. The answer key first appears in the feedback after a valid submission.
 
-The quiz score is the number of correct answers divided by the number of questions, multiplied by 100 and rounded. Java stores the best percentage by lesson ID in the HTTP session. See the [architecture notes](docs/architecture.md) for the request flow.
+The quiz score is the number of correct answers divided by the number of questions, multiplied by 100 and rounded. `ProgressDAO` writes the attempt and updates the learner's best percentage in one transaction. `AccountServlet` handles sign-in and only opens **My progress** for a signed-in learner. Passwords are stored as salted PBKDF2 hashes. See the [architecture notes](docs/architecture.md) for the request flow.

@@ -44,3 +44,12 @@
 .story-reading .story-paragraph { scroll-margin-top: 20px; }
 .story-reading .story-glossary { border-bottom: 1px solid var(--line); padding: 12px 0; }
 .story-reading .story-glossary summary { cursor: pointer; }
+.story-nav { display: flex; gap: 18px; }
+.account-form { display: grid; gap: 14px; max-width: 350px; }
+.account-form label { display: grid; gap: 4px; }
+.account-form input { border: 1px solid var(--muted); padding: 8px; font: inherit; }
+.account-form button, .sign-out button { border: 0; cursor: pointer; justify-self: start; }
+.progress-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.progress-table th, .progress-table td { padding: 10px 5px; border-bottom: 1px solid var(--line); text-align: left; }
+.progress-table a, .account-form + p a { text-decoration: underline; }
+.sign-out { margin-top: 20px; }

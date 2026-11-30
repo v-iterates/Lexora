@@ -1,8 +1,10 @@
 package com.lexora.controller;
 
 import com.lexora.dao.LessonDAO;
+import com.lexora.dao.ProgressDAO;
 import com.lexora.dao.QuizDAO;
 import com.lexora.model.Lesson;
+import com.lexora.model.Learner;
 import com.lexora.model.QuizQuestion;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -23,6 +25,7 @@ public class QuizServlet extends HttpServlet {
     private static final String TOKEN = "quizToken";
     private final LessonDAO lessons = new LessonDAO();
     private final QuizDAO quizzes = new QuizDAO();
+    private final ProgressDAO progress = new ProgressDAO();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -56,27 +59,43 @@ public class QuizServlet extends HttpServlet {
 
             response.setHeader("Cache-Control", "no-store");
             HttpSession session = request.getSession(!submitted);
+            Learner learner = AccountServlet.currentLearner(request);
             String bestScoreKey = "quizBestScore:" + lessonId;
-            if (submitted) {
-                String token = session == null ? null : (String) session.getAttribute(TOKEN);
-                if (token == null || !token.equals(request.getParameter("token"))) {
-                    response.sendError(403, "Open the quiz again before submitting.");
-                    return;
-                }
-                grade(request, response, questions, session, bestScoreKey);
-            } else {
-                synchronized (session) {
-                    if (session.getAttribute(TOKEN) == null) {
-                        session.setAttribute(TOKEN, UUID.randomUUID().toString());
+            String tokenKey = learner == null ? TOKEN : TOKEN + ":" + lessonId;
+            if (session == null) {
+                response.sendError(403, "Open the quiz again before submitting.");
+                return;
+            }
+            synchronized (session) {
+                String token = (String) session.getAttribute(tokenKey);
+                if (submitted) {
+                    if (token == null || !token.equals(request.getParameter("token"))) {
+                        response.sendError(403, "Open the quiz again before submitting.");
+                        return;
                     }
+                    Integer score = grade(request, response, questions);
+                    if (score != null) {
+                        if (learner == null) {
+                            Integer best = (Integer) session.getAttribute(bestScoreKey);
+                            if (best == null || score > best) session.setAttribute(bestScoreKey, score);
+                        } else {
+                            progress.recordAttempt(learner.id(), lessonId, score, questions.size());
+                            // A repeated POST for this form must not insert another attempt.
+                            session.removeAttribute(tokenKey);
+                        }
+                    }
+                } else if (token == null) {
+                    session.setAttribute(tokenKey, UUID.randomUUID().toString());
                 }
             }
 
             request.setAttribute("lesson", lesson.get());
             request.setAttribute("questions", questions);
             request.setAttribute("letters", QuizQuestion.OPTION_LETTERS);
-            request.setAttribute("token", session.getAttribute(TOKEN));
-            request.setAttribute("bestScore", session.getAttribute(bestScoreKey));
+            request.setAttribute("token", session.getAttribute(tokenKey));
+            request.setAttribute("signedIn", learner != null);
+            request.setAttribute("bestScore", learner == null ? session.getAttribute(bestScoreKey)
+                : progress.findBestScore(learner.id(), lessonId));
             request.getRequestDispatcher("/WEB-INF/views/quiz.jsp").forward(request, response);
         } catch (SQLException ex) {
             getServletContext().log("Unable to load quiz for lesson " + lessonId, ex);
@@ -84,8 +103,8 @@ public class QuizServlet extends HttpServlet {
         }
     }
 
-    private void grade(HttpServletRequest request, HttpServletResponse response,
-                       List<QuizQuestion> questions, HttpSession session, String bestScoreKey) {
+    private Integer grade(HttpServletRequest request, HttpServletResponse response,
+                          List<QuizQuestion> questions) {
         Map<Integer, String> answers = new HashMap<>();
         int correct = 0;
         for (QuizQuestion question : questions) {
@@ -93,7 +112,7 @@ public class QuizServlet extends HttpServlet {
             if (values == null || values.length != 1 || !question.options().containsKey(values[0])) {
                 request.setAttribute("validationError", "Select one answer for every question.");
                 response.setStatus(400);
-                return;
+                return null;
             }
             answers.put(question.id(), values[0]);
             if (question.correctOption().equals(values[0])) {
@@ -102,14 +121,9 @@ public class QuizServlet extends HttpServlet {
         }
 
         int percentage = (int) Math.round(100.0 * correct / questions.size());
-        synchronized (session) {
-            Integer best = (Integer) session.getAttribute(bestScoreKey);
-            if (best == null || percentage > best) {
-                session.setAttribute(bestScoreKey, percentage);
-            }
-        }
         request.setAttribute("answers", answers);
         request.setAttribute("correctCount", correct);
         request.setAttribute("percentage", percentage);
+        return percentage;
     }
 }

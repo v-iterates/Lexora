@@ -18,7 +18,7 @@
     </header>
     <section class="story-paper">
         <c:if test="${bestScore != null}">
-            <p>Best score this session <strong>${bestScore}%</strong></p>
+            <p>${signedIn ? 'Best saved score' : 'Best score this session'} <strong>${bestScore}%</strong></p>
         </c:if>
         <c:choose>
             <c:when test="${percentage != null}">
@@ -39,6 +39,7 @@
                     </c:forEach>
                 </ol>
                 <a class="button button-dark" href="${pageContext.request.contextPath}/quiz?id=${lesson.lessonId}">Try again</a>
+                <c:if test="${signedIn}"><a class="button" href="${pageContext.request.contextPath}/progress">My progress</a></c:if>
             </c:when>
             <c:otherwise>
                 <p>Choose one answer for each question.</p>
