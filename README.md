@@ -1,57 +1,93 @@
 # Lexora — Learn a language through stories
 
-Lexora is a Java web app for reading short stories, learning vocabulary in context, and checking comprehension. It uses Java 17, Jakarta Servlets and JSP, Maven, JDBC, and MySQL.
+Lexora is a Java web application where learners discover a language through stories and the cultural context that gives words meaning. Learners can read a passage first, then reveal a word definition or paragraph translation when they need help. Vocabulary practice and comprehension quizzes build on what they have just read.
 
-## Project stage
+The starter library includes **The Lantern Seller of Lyon** in French and **A Cup of Chai** in English. Both stories have clickable glossaries and seven-question quizzes. The French story also includes optional English translations for each paragraph.
 
-The first review demonstrated a MySQL-backed library, lesson pages, vocabulary, cultural notes, and a database health endpoint. The current build lets learners read the French and English starter stories, take quizzes, see scores and answer explanations, and retry.
+## Features by role
 
-Both stories now have clickable vocabulary and seven quiz questions each. The French story includes an optional English translation under each paragraph.
+| Role | What you can do |
+| --- | --- |
+| Learner | Read approved lessons, use the glossary and vocabulary practice, take quizzes, track completion and best scores, read instructor feedback, edit profile information and target language, and start or reply to forum topics. |
+| Instructor | Submit a story and quiz for approval, revise and resubmit your own lessons, see learner scores and attempt counts for your lessons, view lesson analytics, and send feedback. |
+| Administrator | Create accounts and assign roles, edit or deactivate non-admin accounts, delete eligible accounts after confirmation, approve or reject lessons, configure registration and the default target language, and monitor recent activity. |
 
-Learners can create an account and sign in. While signed in, quiz submissions save their best score and attempt count in MySQL. The **My progress** page shows those results across sessions. Guests can still read and take quizzes, with best scores held for the browser session.
-
-Instructors can submit a story with a cultural note and a one-question quiz. They can revise their own rejected or previously approved stories and send them back for review. Admins can preview the submission, including its answer key, and approve or reject it. Approved stories appear in the learner library.
-
-- **Learners** can practice vocabulary, edit their profile and target language, see quiz completion and instructor feedback, and post or reply in the learner discussion forum.
-- **Instructors** can see their own lessons' learner results and analytics and send feedback to learners who took a quiz.
-- **Admins** can manage users, change public registration and default target-language settings, and view recent activity. The activity view refreshes every 10 seconds.
+Guest readers can read the stories and try quizzes. Sign in as a learner before taking a quiz to save scores and attempts across sessions.
 
 ## Run locally
 
-1. Install a JDK (17 or newer), Maven, MySQL 8, and Apache Tomcat 10.1. Check that `java -version` and `mvn -version` report the expected JDK. If Maven picks up an older installation, point `JAVA_HOME` to your JDK directory.
-2. Start MySQL. Open and execute [schema.sql](database/schema.sql) and then [seed.sql](database/seed.sql) in MySQL Workbench. On an existing Lexora database, rerun the updated schema to add learner preferences. Rerun the seed if you have yet to import the expanded reading aids and questions.
-3. In the terminal that will start Tomcat, set `LEXORA_DB_USER` and `LEXORA_DB_PASSWORD` to your MySQL credentials. The default connection uses `localhost:3306/lexora_db`, user `root`, and a blank password. Set `LEXORA_DB_URL` if your database uses a different address. Keep credentials out of Git.
-4. From the project root, run `mvn clean package`. Copy `target/lexora.war` into Tomcat's `webapps` directory and start Tomcat. On Windows, run `bin\catalina.bat run` from the Tomcat directory to see startup errors.
-5. Open [Lexora](http://localhost:8080/lexora/) and check [database health](http://localhost:8080/lexora/health). If health returns 503, check the MySQL service, port, and credentials. If the app returns 404, check the Tomcat deployment log and WAR filename.
+### Requirements
 
-### Final review demo
+- JDK 17 or newer and Apache Maven
+- MySQL 8 and a SQL client such as MySQL Workbench
+- Apache Tomcat 10.1
 
-Open **The Lantern Seller of Lyon**, click **dorée** to see its meaning, and expand the first English translation. Take the quiz and miss one question to show the explanation. Retry for 100%, then open **A Cup of Chai** to show its own vocabulary and quiz. See the [review outline](docs/presentation-outline.md) for the answer key and technical walkthrough.
+### Setup
 
-To demonstrate saved progress, create a learner account with a fictional name and email. Take the quiz while signed in, then sign out and sign back in to see the saved result.
+1. Clone this repository and open the project root, where [pom.xml](pom.xml) is located.
+2. Start MySQL. Run [database/schema.sql](database/schema.sql), then [database/seed.sql](database/seed.sql). For an existing Lexora database, rerun the updated schema to add learner preferences. Rerun the seed if you need the latest starter stories, vocabulary, or quizzes.
+3. Set the database environment variables below in the terminal or service configuration that launches Tomcat. Use your local database credentials.
+4. Run `mvn clean package` from the project root. Copy the resulting `target/lexora.war` into Tomcat's `webapps` directory. Start Tomcat with `bin\catalina.bat run` on Windows or `bin/catalina.sh run` on macOS and Linux.
+5. Check the [database health endpoint](http://localhost:8080/lexora/health) for `Lexora database connection: OK`, then open the [Lexora homepage](http://localhost:8080/lexora/).
 
-### Set up local instructor and admin accounts
+| Variable | Purpose | Local default |
+| --- | --- | --- |
+| `LEXORA_DB_URL` | JDBC URL for the Lexora database | `jdbc:mysql://localhost:3306/lexora_db?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true` |
+| `LEXORA_DB_USER` | MySQL username | `root` |
+| `LEXORA_DB_PASSWORD` | MySQL password | Empty |
 
-Register two demo accounts through Lexora using `instructor@example.test` and `admin@example.test`. Sign out after registering each account. Then run these statements in MySQL Workbench against your local database:
+If MySQL is configured on port `3307`, replace `3306` with `3307` in the JDBC URL and restart Tomcat. Keep credentials out of Git. If the homepage reports that Tomcat's JSP work directory is unusable, run Tomcat with a writable `CATALINA_BASE`. If the health endpoint returns `503`, check that MySQL is running and the URL, username, and password match the database server.
+
+### Set up demo accounts
+
+On a fresh local database, register **Demo Instructor** with `instructor@example.test` and **Demo Admin** with `admin@example.test`. Use passwords of at least 12 characters and sign out after creating each account. Public registration creates learner accounts. Apply these role changes once in your local database:
 
 ```sql
 USE lexora_db;
+
 UPDATE users SET role = 'INSTRUCTOR' WHERE email = 'instructor@example.test';
 UPDATE users SET role = 'ADMIN' WHERE email = 'admin@example.test';
 ```
 
-Sign in again with each account to open its dashboard. Public registration creates learner accounts. The SQL setup is useful for the first local admin. After that, use **Admin → Manage users** to create accounts with any role, edit or deactivate non-admin accounts, or delete a non-admin account after confirmation. Existing admin accounts are protected from changes in this screen.
-
-1. As the instructor, submit a short story and its quiz. The story appears as **Pending** in your dashboard.
-2. As the admin, open the pending story, preview its text and answer key, then choose **Approve and publish**.
-3. Open **Stories** and find the published lesson. Read it and take the quiz as a learner. To demonstrate revision, reject a second submission and have the instructor open **Edit**, change the story or quiz question, and select **Resubmit for review**. A revision to an approved story takes it out of the library until it is approved again.
+Sign back in to open the dashboard for that role. After the first admin is set up, **Admin → Manage users** can create more accounts and assign roles. Register a third account to demo the learner experience.
 
 ## How the Java code fits together
 
-- **Servlets** handle HTTP requests. `QuizServlet` loads a quiz on GET and grades the submitted answers on POST.
-- **DAOs** run parameterized SQL with JDBC. `QuizDAO` loads the questions and answer keys from MySQL by lesson ID.
-- **Models** hold the lesson and question data.
-- **Reading support** uses `StoryParagraph` to split the text and match glossary terms. `ParagraphHelpDAO` loads English translations by paragraph number.
-- **JSP views** render the library, lesson, quiz form, and results. The answer key first appears in the feedback after a valid submission.
+```mermaid
+flowchart LR
+    Browser -->|HTTP request| Servlet["Java servlet"]
+    Servlet --> DAO["DAO"]
+    DAO -->|JDBC| MySQL["MySQL"]
+    Servlet --> JSP["JSP view"]
+    JSP -->|HTML response| Browser
+```
 
-The quiz score is the number of correct answers divided by the number of questions, multiplied by 100 and rounded. `ProgressDAO` writes the attempt and updates the learner's best percentage in one transaction. `AccountServlet` handles sign-in and only opens **My progress** for a signed-in learner. Passwords are stored as salted PBKDF2 hashes. See the [architecture notes](docs/architecture.md) for the request flow.
+| Path | What it contains |
+| --- | --- |
+| [controller](src/main/java/com/lexora/controller) | Servlets for HTTP requests, form validation, and access checks |
+| [dao](src/main/java/com/lexora/dao) | JDBC queries and database transactions |
+| [model](src/main/java/com/lexora/model) | Java classes and records for lessons, quiz questions, and user accounts |
+| [views](src/main/webapp/WEB-INF/views) | JSP templates for stories, quizzes, and dashboards |
+| [database](database) | MySQL schema and example data |
+| [docs](docs) | Architecture notes, an ER diagram, and a review demo outline |
+
+For the Java walkthrough, start with [QuizServlet.java](src/main/java/com/lexora/controller/QuizServlet.java). Tomcat calls `doGet()` to open the quiz and `doPost()` to grade it. The servlet validates the answers in Java and passes data to JSP for display. For signed-in learners, [ProgressDAO.java](src/main/java/com/lexora/dao/ProgressDAO.java) inserts the attempt and updates the best score in one transaction. The DAOs use prepared statements and try-with-resources. [Architecture notes](docs/architecture.md) · [ER diagram](docs/er-diagram.md)
+
+## Verification and review demo
+
+The app was built with Maven and tested end to end on Tomcat and MySQL. Checks covered quiz scoring and retries, saved progress across sign-ins, role restrictions, approval and resubmission, account management, private feedback, forum replies, and changes to public registration. These were integration checks against a running app. The repository currently has no Java unit-test suite.
+
+For the live review:
+
+1. Open **The Lantern Seller of Lyon**. Select **dorée** for its meaning and reveal the first paragraph's translation. This shows how Lexora uses stories and culture to teach language in context.
+2. Submit a story and quiz as the instructor, then approve it as the admin and find it in the learner library.
+3. Take the published quiz as a learner and open **My progress**. Switch to the instructor to send feedback, then open the learner dashboard again to show the message.
+4. Walk through the quiz servlet and the progress transaction. Use GitHub commit history to discuss team contributions that the repository records.
+
+The instructor editor supports one question per submission. Learner interaction uses forum topics and replies. The admin activity panel refreshes every 10 seconds. [Full review outline](docs/presentation-outline.md)
+
+## Submission checklist
+
+- Prepare and open the PDF or PowerPoint before uploading. Include screenshots from the role dashboards and a diagram of the Java request flow.
+- Check that the latest changes are on GitHub and that reviewers can open the repository. [Lexora repository](https://github.com/v-iterates/Lexora)
+- Submit the presentation file and repository link through the review form.
